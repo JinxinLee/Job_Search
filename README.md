@@ -20,7 +20,7 @@ This repository provides two ways to analyze LinkedIn jobs against a local CV: a
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install google-genai selenium webdriver-manager
+pip install -r requirements.txt
 ```
 
 先准备本地配置。仓库中的 `config.json` / `config.example.json` 是安全模板，不包含真实 API key 或本地 CV 路径。
@@ -198,7 +198,7 @@ Install Python dependencies:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install google-genai selenium webdriver-manager
+pip install -r requirements.txt
 ```
 
 Prepare local configuration first. The committed `config.json` / `config.example.json` files are safe templates and do not contain a real API key or local CV path.

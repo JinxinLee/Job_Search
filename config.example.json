@@ -1,0 +1,35 @@
+{
+    "app_mode": "python",
+    "language": "zh",
+    "chrome_config": {
+        "user_data_dir": "ChromeProfile_Bot",
+        "profile_directory": "Default",
+        "headless": false
+    },
+    "api_config": {
+        "gemini_api_key": "",
+        "model_name": "gemini-2.5-flash-lite",
+        "max_retries": 3,
+        "retry_base_delay": 2,
+        "retry_max_delay": 30
+    },
+    "file_paths": {
+        "cv_pdf": "cv/your_cv.pdf"
+    },
+    "search_settings": {
+        "wait_time": 15,
+        "list_scroll_rounds": 10,
+        "max_jobs": 1,
+        "skip_login_prompt": false,
+        "output_format": "csv",
+        "output_dir": "outputs"
+    },
+    "search_urls": [
+        "https://www.linkedin.com/jobs/collections/top-applicant/"
+    ],
+    "extension_mode": {
+        "source_dir": "extension",
+        "dist_dir": "extension/dist",
+        "build_command": "cd extension && npm run build"
+    }
+}

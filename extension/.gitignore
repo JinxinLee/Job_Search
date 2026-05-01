@@ -1,0 +1,14 @@
+node_modules/
+dist/
+public/
+
+*.log
+build_log.txt
+error.log
+*.zip
+
+.DS_Store
+Thumbs.db
+
+.idea/
+.vscode/

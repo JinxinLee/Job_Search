@@ -1,0 +1,44 @@
+# Local secrets and machine-specific config
+.env
+.env.*
+!.env.example
+config.local.json
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Browser automation runtime data
+ChromeProfile_Bot/
+*/ChromeProfile_Bot/
+
+# Generated reports and runtime outputs
+LinkedIn_Match_Report_*.csv
+*.csv
+outputs/
+*.log
+build_log.txt
+error.log
+
+# Local resume/CV files
+cv/
+resumes/
+private/
+*.pdf
+*.doc
+*.docx
+
+# Edge extension build artifacts and dependencies
+extension/node_modules/
+extension/dist/
+extension/public/
+extension/*.zip
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Search 匹配助手</title>
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">JS</div>
+        <div>
+          <h1 data-i18n="brand.title">Job Search 匹配助手</h1>
+          <p data-i18n="brand.subtitle">德国为主，兼顾瑞士岗位</p>
+        </div>
+        <button class="lang-toggle" id="lang-toggle-btn" type="button" data-i18n="lang.toggle">中文</button>
+      </div>
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="analysis" type="button" data-i18n="tab.analysis">分析</button>
+        <button class="tab-btn" data-tab="settings" type="button" data-i18n="tab.settings">设置</button>
+      </nav>
+    </header>
+
+    <main class="tab-panel active" id="tab-analysis">
+      <section class="panel" id="jd-card">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow" data-i18n="jd.eyebrow">当前页面</p>
+            <h2 data-i18n="jd.title">岗位信息</h2>
+          </div>
+          <span class="status" id="jd-status" data-i18n="jd.status.waiting">等待</span>
+        </div>
+        <div class="jd-info" id="jd-info" data-i18n="jd.info.placeholder">打开 LinkedIn 岗位页面后，这里会显示已抽取的岗位信息。</div>
+        <div class="actions">
+          <button class="secondary" id="refresh-context-btn" type="button" data-i18n="jd.btn.refresh">刷新页面信息</button>
+          <button class="secondary hidden" id="reanalyze-btn" type="button" data-i18n="jd.btn.reanalyze">重新分析当前岗位</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow" data-i18n="resume.eyebrow">简历</p>
+            <h2 data-i18n="resume.title">长期使用的简历</h2>
+          </div>
+          <span class="status" id="resume-status" data-i18n="resume.status.notUploaded">未上传</span>
+        </div>
+        <input type="file" id="resume-input" accept=".pdf,.docx,.doc,.txt" hidden />
+        <button class="dropzone" id="dropzone" type="button">
+          <strong data-i18n="resume.dropzone.title">选择或拖入简历文件</strong>
+          <span data-i18n="resume.dropzone.hint">支持 PDF、DOCX、TXT。文本会保存在本地浏览器存储中。</span>
+        </button>
+        <div class="file-row hidden" id="file-info">
+          <span id="file-name"></span>
+          <button class="text-btn" id="file-remove" type="button" data-i18n="resume.btn.remove">移除</button>
+        </div>
+      </section>
+
+      <section class="panel hidden" id="job-list-card">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow" data-i18n="jobList.eyebrow">列表页</p>
+            <h2 data-i18n="jobList.title">当前可见岗位</h2>
+          </div>
+          <span class="status good" id="job-list-count">0</span>
+        </div>
+        <div class="batch-row">
+          <select id="batch-count" class="input">
+            <option value="5" data-i18n="jobList.option.first5">前 5 个</option>
+            <option value="10" selected data-i18n="jobList.option.first10">前 10 个</option>
+            <option value="20" data-i18n="jobList.option.first20">前 20 个</option>
+            <option value="all" data-i18n="jobList.option.all">全部可见</option>
+          </select>
+          <button class="secondary" id="batch-analyze-btn" type="button" disabled data-i18n="jobList.btn.batch">批量分析</button>
+        </div>
+        <div class="job-list" id="job-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow" data-i18n="manual.eyebrow">手动岗位</p>
+            <h2 data-i18n="manual.title">粘贴 JD 分析</h2>
+          </div>
+          <button class="secondary" id="manual-clear-btn" type="button" data-i18n="manual.btn.clear">清空</button>
+        </div>
+        <textarea class="input textarea" id="manual-raw-input" data-i18n-placeholder="manual.rawInput.placeholder" placeholder="把岗位页面文本、JD 或复制的招聘内容粘贴到这里。"></textarea>
+        <div class="actions">
+          <button class="secondary" id="manual-detect-btn" type="button" data-i18n="manual.btn.detect">自动识别字段</button>
+          <button class="secondary" id="manual-detect-ai-btn" type="button" data-i18n="manual.btn.detectAi">用模型识别</button>
+        </div>
+        <div class="field-grid">
+          <label><span data-i18n="manual.label.title">岗位标题</span><input class="input" id="manual-title" placeholder="Senior Data Analyst" /></label>
+          <label><span data-i18n="manual.label.company">公司</span><input class="input" id="manual-company" placeholder="Example GmbH" /></label>
+          <label><span data-i18n="manual.label.location">地点</span><input class="input" id="manual-location" placeholder="Berlin, Germany" /></label>
+          <label><span data-i18n="manual.label.sourceUrl">来源链接</span><input class="input" id="manual-source-url" placeholder="https://..." /></label>
+        </div>
+        <textarea class="input textarea" id="manual-description" data-i18n-placeholder="manual.description.placeholder" placeholder="确认或补充完整 JD。"></textarea>
+        <button class="primary" id="manual-analyze-btn" type="button" disabled data-i18n="manual.btn.analyze">保存并分析手动岗位</button>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow" data-i18n="library.eyebrow">记录</p>
+            <h2 data-i18n="library.title">历史与收藏</h2>
+          </div>
+          <button class="secondary" id="library-refresh-btn" type="button" data-i18n="library.btn.refresh">刷新</button>
+        </div>
+        <div class="segmented">
+          <button class="segment active" data-library-mode="history" type="button" data-i18n="library.segment.history">历史</button>
+          <button class="segment" data-library-mode="saved" type="button" data-i18n="library.segment.saved">收藏</button>
+          <button class="segment" data-library-mode="manual" type="button" data-i18n="library.segment.manual">手动</button>
+        </div>
+        <div class="library-list" id="library-list" data-i18n="library.empty">暂无记录。</div>
+      </section>
+
+      <div class="sticky-actions">
+        <button class="primary" id="analyze-btn" type="button" disabled data-i18n="action.analyze">分析当前岗位</button>
+      </div>
+
+      <section class="progress hidden" id="progress-container">
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <p id="progress-text" data-i18n="progress.preparing">准备分析...</p>
+      </section>
+
+      <section class="results hidden" id="results-container">
+        <div class="score-panel">
+          <div class="score-number" id="score-value">0</div>
+          <div>
+            <p class="eyebrow" data-i18n="result.eyebrow">匹配结果</p>
+            <h2 id="result-title" data-i18n="result.title">分析结果</h2>
+            <p id="result-context"></p>
+            <button class="secondary hidden" id="save-position-btn" type="button" data-i18n="result.btn.save">收藏岗位</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h2 data-i18n="result.breakdown">评分拆解</h2></div>
+          <div class="breakdown-list" id="breakdown-list"></div>
+        </div>
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-header"><h2 data-i18n="result.strengths">优势</h2></div>
+            <ul class="insight-list" id="strengths-list"></ul>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><h2 data-i18n="result.gaps">缺口</h2></div>
+            <ul class="insight-list" id="gaps-list"></ul>
+          </div>
+        </div>
+        <details class="panel">
+          <summary data-i18n="result.metadata">分析元数据</summary>
+          <div class="metadata" id="metadata-content"></div>
+        </details>
+      </section>
+    </main>
+
+    <main class="tab-panel" id="tab-settings">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow" data-i18n="settings.provider.eyebrow">模型</p>
+            <h2 data-i18n="settings.provider.title">Provider 设置</h2>
+          </div>
+        </div>
+        <label><span data-i18n="settings.provider.label">模型渠道</span>
+          <select id="setting-provider" class="input">
+            <option value="gemini">Gemini</option>
+            <option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="poe">Poe</option>
+            <option value="custom" data-i18n="settings.provider.custom">自定义</option>
+          </select>
+        </label>
+        <label><span data-i18n="settings.provider.baseUrl">接口地址</span><input id="setting-baseurl" class="input" placeholder="https://generativelanguage.googleapis.com/v1beta/openai/" /></label>
+        <label><span data-i18n="settings.provider.apiKey">密钥</span><input id="setting-apikey" class="input" type="password" data-i18n-placeholder="settings.provider.apiKeyPlaceholder" placeholder="输入你的 API key" /></label>
+        <label><span data-i18n="settings.provider.model">当前模型</span><input id="setting-model" class="input" placeholder="gemini-2.5-flash-lite" /></label>
+        <label><span data-i18n="settings.provider.modelList">已保存模型列表</span><textarea id="setting-model-list" class="input textarea" data-i18n-placeholder="settings.provider.modelListPlaceholder" placeholder="每行一个模型 ID"></textarea></label>
+        <div class="actions">
+          <button class="secondary" id="test-connection-btn" type="button" data-i18n="settings.provider.testBtn">测试连接</button>
+          <button class="secondary" id="add-model-btn" type="button" data-i18n="settings.provider.addModelBtn">加入模型列表</button>
+        </div>
+        <p class="hint" id="test-connection-hint"></p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow" data-i18n="settings.analysis.eyebrow">评分</p>
+            <h2 data-i18n="settings.analysis.title">分析偏好</h2>
+          </div>
+        </div>
+        <label><span data-i18n="settings.analysis.mode">分析模式</span>
+          <select id="setting-analysis-preset" class="input">
+            <option value="strict" data-i18n="settings.analysis.strict">严格匹配</option>
+            <option value="balanced" data-i18n="settings.analysis.balanced">平衡评估</option>
+            <option value="potential" data-i18n="settings.analysis.potential">潜力优先</option>
+          </select>
+        </label>
+        <label><span data-i18n="settings.analysis.promptPreview">内置 prompt 预览</span><textarea id="setting-mode-prompt-preview" class="input textarea" readonly></textarea></label>
+        <label><span data-i18n="settings.analysis.additional">补充分析要求</span><textarea id="setting-additional-instructions" class="input textarea" data-i18n-placeholder="settings.analysis.additionalPlaceholder" placeholder="例如：更重视 C#/.NET、Azure 和数据工程职责。"></textarea></label>
+        <label class="check-row"><input type="checkbox" id="setting-use-custom-weights" /> <span data-i18n="settings.analysis.useCustomWeights">启用自定义权重</span></label>
+        <label><span data-i18n="settings.analysis.customPrompt">完整自定义 prompt</span><textarea id="setting-custom-prompt" class="input textarea" data-i18n-placeholder="settings.analysis.customPromptPlaceholder" placeholder="启用自定义权重时可选；填写后会替代内置 prompt。"></textarea></label>
+
+        <div class="weights">
+          <label><span data-i18n="weight.hardRequirements">硬性要求</span><input type="number" id="weight-hard-requirements" class="input" min="0" max="100" step="1" /></label>
+          <label><span data-i18n="weight.coreSkills">核心技能</span><input type="number" id="weight-core-skills" class="input" min="0" max="100" step="1" /></label>
+          <label><span data-i18n="weight.domainProduct">领域业务</span><input type="number" id="weight-domain-product" class="input" min="0" max="100" step="1" /></label>
+          <label><span data-i18n="weight.seniorityYears">资历年限</span><input type="number" id="weight-seniority-years" class="input" min="0" max="100" step="1" /></label>
+          <label><span data-i18n="weight.softRequirements">软性要求</span><input type="number" id="weight-soft-requirements" class="input" min="0" max="100" step="1" /></label>
+          <label><span data-i18n="weight.langLocation">语言地点</span><input type="number" id="weight-lang-location" class="input" min="0" max="100" step="1" /></label>
+          <label><span data-i18n="weight.education">学历认证</span><input type="number" id="weight-education" class="input" min="0" max="100" step="1" /></label>
+        </div>
+        <p class="hint" id="setting-weight-total">当前总计：100%</p>
+        <div class="actions">
+          <button class="secondary" id="reset-weights-btn" type="button" data-i18n="settings.analysis.resetWeights">恢复模式权重</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow" data-i18n="settings.advanced.eyebrow">高级</p>
+            <h2 data-i18n="settings.advanced.title">请求参数</h2>
+          </div>
+        </div>
+        <div class="field-grid">
+          <label><span data-i18n="settings.advanced.maxTokens">最大 token</span><input type="number" id="setting-maxtokens" class="input" min="512" max="16384" /></label>
+          <label><span data-i18n="settings.advanced.temperature">温度</span><input type="number" id="setting-temperature" class="input" min="0" max="2" step="0.05" /></label>
+          <label><span data-i18n="settings.advanced.timeout">超时秒数</span><input type="number" id="setting-timeout" class="input" min="10" max="300" /></label>
+          <label><span data-i18n="settings.advanced.retries">重试次数</span><input type="number" id="setting-retries" class="input" min="0" max="5" /></label>
+          <label><span data-i18n="settings.advanced.autoAnalyze">列表自动分析 N 个</span><input type="number" id="setting-autoanalyze" class="input" min="0" max="50" /></label>
+        </div>
+        <label class="check-row"><input type="checkbox" id="setting-enable-diagnostics" /> <span data-i18n="settings.advanced.diagnostics">在结果中保留诊断信息</span></label>
+        <button class="primary" id="save-config-btn" type="button" data-i18n="settings.advanced.saveBtn">保存设置</button>
+        <p class="hint" id="save-hint"></p>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
